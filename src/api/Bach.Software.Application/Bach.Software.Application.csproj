@@ -6,8 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="../Bach.Software.Core/Bach.Software.Core.csproj" />
-  </ItemGroup>
-
 </Project>
