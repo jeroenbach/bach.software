@@ -4,7 +4,6 @@ WORKDIR /src
 COPY Bach.Software.sln .
 COPY Bach.Software.Web/Bach.Software.Web.csproj Bach.Software.Web/
 COPY Bach.Software.Application/Bach.Software.Application.csproj Bach.Software.Application/
-COPY Bach.Software.Core/Bach.Software.Core.csproj Bach.Software.Core/
 COPY Bach.Software.Infrastructure/Bach.Software.Infrastructure.csproj Bach.Software.Infrastructure/
 
 RUN --mount=type=cache,id=nuget,target=/root/.nuget/packages \

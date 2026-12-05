@@ -225,7 +225,6 @@ Clean architecture:
 - `Bach.Software.Web` — ASP.NET Core minimal-API endpoints (`Endpoints/`) + DI setup.
 - `Bach.Software.Application` — interfaces, models, validation (no infrastructure dependencies).
 - `Bach.Software.Infrastructure` — Plausible Analytics integration.
-- `Bach.Software.Core` — shared utilities.
 - `Bach.Software.Tests` — xUnit tests.
 
 Run backend tests: `dotnet test src/api/Bach.Software.sln`
