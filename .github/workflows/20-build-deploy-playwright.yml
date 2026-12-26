@@ -8,6 +8,9 @@ on:
     types: [opened, synchronize, reopened]
     branches:
       - main
+  # Manual runs exist to repair a missing visual regression baseline (e.g. a
+  # main run that failed after the merge) without needing a dummy commit.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
@@ -116,12 +119,17 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       # The checkout is owned by another user than root (git refuses it
-      # otherwise), and reg-suit refuses a detached HEAD, so PRs get a branch.
+      # otherwise), and reg-suit refuses a detached HEAD, so every run gets a
+      # named branch: PRs their head branch, pushes and manual runs the pushed
+      # branch. Without this the main runs die in reg-suit and never publish
+      # the baseline the PRs compare against.
       - name: Prepare git for reg-suit
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             git checkout -B "$GITHUB_HEAD_REF"
+          else
+            git checkout -B "$GITHUB_REF_NAME"
           fi
 
       - name: Install pnpm
@@ -162,7 +170,9 @@ jobs:
         run: pnpm ci:playwright
 
       # Forks and Dependabot runs get no repository secrets: they still capture
-      # and test, they just skip publishing and the visual report.
+      # and test, they just skip publishing and the visual report. On main that
+      # silent skip would mean no baseline for future branches, so there it is
+      # a hard failure instead.
       - name: Check visual regression credentials
         id: reg
         env:
@@ -173,6 +183,9 @@ jobs:
         run: |
           if [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$REG_NOTIFY_CLIENT_ID" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "::error::The visual regression secrets are missing on main; the baseline would silently not be published."
+            exit 1
           else
             echo "::notice::No access to the visual regression secrets, skipping the reg-suit report."
           fi
